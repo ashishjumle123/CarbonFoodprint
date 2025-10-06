@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Household Carbon Footprint Calculator</title>
+  <!-- Bootstrap CSS -->
+  <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body {
+      background-color: #eef2f3;
+      padding-top: 20px;
+      padding-bottom: 20px;
+    }
+    .container {
+      background-color: #fff;
+      padding: 30px;
+      border-radius: 8px;
+      box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+      max-width: 800px; /* Added max-width for better control */
+    }
+    #result {
+      margin-top: 20px;
+      font-size: 1.1em;
+      padding: 15px;
+      border-left: 5px solid #28a745;
+      background-color: #f8f9fa;
+    }
+    .error {
+      border-left-color: #dc3545 !important;
+      color: #dc3545;
+    }
+    label {
+        font-weight: bold; /* Bolding all labels */
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1 style="color: forestgreen;" class="text-center">Community Engagement Project</h1>
+    <h2 style="color: darkslategray;" class="text-center">Topic: Climate Change</h2>
+    <h1 class="text-center mt-4">🏠 Household Carbon Footprint Calculator</h1>
+
+    <!-- Form container to control width and centering -->
+    <div class="row justify-content-center">
+      <div class="col-lg-10 col-md-12">
+        <form id="footprintForm" class="mt-4">
+          <div class="form-group">
+            <label for="household">Number of People in Household:</label>
+            <input type="number" class="form-control" id="household" name="household" min="1" required />
+          </div>
+
+          <div class="form-group">
+            <label for="electricity">Electricity (kWh):</label>
+            <input type="number" class="form-control" id="electricity" name="electricity" />
+          </div>
+
+          <div class="form-group">
+            <label for="heatingOil">Heating Oil:</label>
+            <div class="input-group">
+              <input type="number" class="form-control" id="heatingOil" name="heatingOil" />
+              <div class="input-group-append">
+                <select class="custom-select" id="heatingOilUnit">
+                  <option value="litres">Litres</option>
+                  <option value="gallons">Gallons</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="lpg">LPG:</label>
+            <div class="input-group">
+              <input type="number" class="form-control" id="lpg" name="lpg" />
+              <div class="input-group-append">
+                <select class="custom-select" id="lpgUnit">
+                  <option value="litres">Litres</option>
+                  <option value="gallons">Gallons</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="woodenPellets">Wooden Pellets:</label>
+            <div class="input-group">
+              <input type="number" class="form-control" id="woodenPellets" name="woodenPellets" />
+              <div class="input-group-append">
+                <select class="custom-select" id="woodenPelletsUnit">
+                  <option value="metric_tons">Metric Tons</option>
+                  <option value="pounds">Pounds</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-success btn-block mt-4" style="border: 2px solid black;">Calculate Household Footprint</button>
+        </form>
+      </div>
+    </div>
+
+
+    <div id="result" class="mt-4">Please enter your energy consumption and press Calculate.</div>
+    <hr>
+    <!-- <h3>Created By : <br>
+      <h4>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1) Ashish Jumle (ITSA24)</h4>
+      <h4>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2) Siddhesh Raul (ITSA04)</h4>
+      <h4>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;3. Zarhan Memon (ITSA03)</h4>
+    </h3> -->
+  </div>
+
+  <script>
+    (function () {
+      const factors = {
+        electricity: 1.1405,
+        heatingOil: {
+          litres: 2.68,
+          gallons: 10.15
+        },
+        lpg: {
+          litres: 1.51,
+          gallons: 5.71
+        },
+        woodenPellets: {
+          metric_tons: 1500,
+          pounds: 0.68
+        }
+      };
+
+      function convertAndCalculate(amount, type, unit) {
+        if (!amount || isNaN(amount) || amount < 0) return 0;
+        const factorObj = factors[type];
+        if (typeof factorObj === "number") {
+          return amount * factorObj;
+        }
+        if (factorObj && factorObj[unit]) {
+          return amount * factorObj[unit];
+        }
+        return 0;
+      }
+
+      function formatNumber(num) {
+        return num.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+
+      document.getElementById('footprintForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+
+        const resultEl = document.getElementById('result');
+        resultEl.classList.remove('error');
+
+        const household = parseInt(document.getElementById('household').value, 10) || 1;
+
+        const elec = parseFloat(document.getElementById('electricity').value) || 0;
+        const heatOil = parseFloat(document.getElementById('heatingOil').value) || 0;
+        const lpg = parseFloat(document.getElementById('lpg').value) || 0;
+        const woodenPellets = parseFloat(document.getElementById('woodenPellets').value) || 0;
+
+        const heatOilUnit = document.getElementById('heatingOilUnit').value;
+        const lpgUnit = document.getElementById('lpgUnit').value;
+        const woodenPelletsUnit = document.getElementById('woodenPelletsUnit').value;
+
+        const elecCO2 = convertAndCalculate(elec, 'electricity');
+        const heatOilCO2 = convertAndCalculate(heatOil, 'heatingOil', heatOilUnit);
+        const lpgCO2 = convertAndCalculate(lpg, 'lpg', lpgUnit);
+        const woodenPelletsCO2 = convertAndCalculate(woodenPellets, 'woodenPellets', woodenPelletsUnit);
+
+        const totalCO2 = elecCO2 + heatOilCO2 + lpgCO2 + woodenPelletsCO2;
+        const individualCO2 = totalCO2 / household;
+
+        if (totalCO2 === 0) {
+          resultEl.innerHTML = "❗ <strong>Please enter some valid energy consumption values to calculate your footprint.</strong>";
+          resultEl.classList.add('error');
+        } else {
+          resultEl.innerHTML = `
+            <div>✅ Total Household Carbon Footprint: <strong>${formatNumber(totalCO2)} kg CO₂e</strong></div>
+            <div>👤 Individual Carbon Footprint (for ${household} member${household > 1 ? 's' : ''}): <strong>${formatNumber(individualCO2)} kg CO₂e</strong></div>
+          `;
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
